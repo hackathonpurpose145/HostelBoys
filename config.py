@@ -41,6 +41,14 @@ COLORS = {
     "critical": "#E76F51",
 }
 
+MAP_PROVIDERS = {
+    "CARTO Positron": "carto_positron",
+    "CARTO Voyager": "carto_voyager",
+    "CARTO Dark Matter": "carto_dark",
+    "MapTiler Streets": "maptiler_streets",
+    "MapTiler Satellite": "maptiler_satellite",
+}
+
 MAP_BOUNDS = {
     "min_lat": 27.62,
     "max_lat": 27.82,
