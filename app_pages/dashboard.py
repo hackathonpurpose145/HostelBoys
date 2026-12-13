@@ -39,11 +39,11 @@ with left:
         try:
             from streamlit_folium import st_folium
             try:
-                basemap_api_key = st.secrets["BASEMAP_API_KEY"]
+                maptiler_api_key = st.secrets["MAPTILER_API_KEY"]
             except Exception:
-                basemap_api_key = os.getenv("BASEMAP_API_KEY")
+                maptiler_api_key = os.getenv("MAPTILER_API_KEY")
             map_object = build_folium_map(df, center=(27.7172, 85.3240), zoom=11,
-                                          basemap="Light", basemap_api_key=basemap_api_key)
+                                          basemap="MapTiler Streets", maptiler_api_key=maptiler_api_key)
             st_folium(map_object, height=430, returned_objects=["last_object_clicked"], key="dashboard_map")
         except Exception as exc:
             st.warning(f"Interactive map unavailable: {exc}")

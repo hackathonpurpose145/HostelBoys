@@ -42,9 +42,6 @@ COLORS = {
 }
 
 MAP_PROVIDERS = {
-    "CARTO Positron": "carto_positron",
-    "CARTO Voyager": "carto_voyager",
-    "CARTO Dark Matter": "carto_dark",
     "MapTiler Streets": "maptiler_streets",
     "MapTiler Satellite": "maptiler_satellite",
 }

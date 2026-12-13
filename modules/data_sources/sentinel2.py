@@ -15,22 +15,38 @@ def initialize(project_id=None):
 def build_ndvi_composite(ee, geometry, start="2024-03-01", end="2026-05-31", cloud_max=20):
     def mask_scl(image):
         scl = image.select("SCL")
-        invalid = scl.eq(3).Or(scl.eq(8)).Or(scl.eq(9)).Or(scl.eq(10)).Or(scl.eq(11)).Or(scl.eq(2))
-        return image.updateMask(invalid.Not())
+        invalid = (
+            scl.eq(1)
+            .Or(scl.eq(3))
+            .Or(scl.eq(8))
+            .Or(scl.eq(9))
+            .Or(scl.eq(10))
+            .Or(scl.eq(11))
+        )
+        no_data = scl.eq(0)
+        valid_pixels = invalid.Not().And(no_data.Not())
+        return image.updateMask(valid_pixels)
 
-    collection = (ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
-                  .filterBounds(geometry)
-                  .filterDate(start, end)
-                  .filter(ee.Filter.lt("CLOUDY_PIXEL_PERCENTAGE", cloud_max))
-                  .map(mask_scl))
-    ndvi = collection.map(lambda image: image.normalizedDifference(["B8", "B4"]).rename("ndvi"))
-    median = ndvi.median().rename("ndvi_median")
-    mean = ndvi.mean().rename("ndvi_mean")
-    count = ndvi.count().rename("ndvi_observation_count")
-    return ee.Image.cat([median, mean, count]).clip(geometry)
+    collection = (
+        ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
+        .filterBounds(geometry)
+        .filterDate(start, end)
+        .filter(ee.Filter.lt("CLOUDY_PIXEL_PERCENTAGE", cloud_max))
+        .map(mask_scl)
+    )
+
+    def add_ndvi(image):
+        ndvi = image.normalizedDifference(["B8", "B4"]).rename("ndvi")
+        ndvi = ndvi.where(ndvi.gte(-1).And(ndvi.lte(1)))
+        return ndvi
+
+    ndvi_collection = collection.map(add_ndvi)
+    median = ndvi_collection.median().rename("ndvi_median")
+    count = ndvi_collection.count().rename("ndvi_observation_count")
+    return ee.Image.cat([median, count]).clip(geometry).updateMask(median)
 
 
-def export_to_drive(image, geometry, description="greenshield_sentinel2", folder="GreenShieldAI", scale=10):
+def export_to_drive(image, geometry, description="greenshield_sentinel2", folder="GreenShieldAI", scale=10, crs="EPSG:32645"):
     import ee
     task = ee.batch.Export.image.toDrive(
         image=image,
@@ -39,6 +55,8 @@ def export_to_drive(image, geometry, description="greenshield_sentinel2", folder
         fileNamePrefix=description,
         region=geometry,
         scale=scale,
+        crs=crs,
+        fileFormat="GeoTIFF",
         maxPixels=1e13,
     )
     task.start()

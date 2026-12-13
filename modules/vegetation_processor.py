@@ -10,8 +10,9 @@ def process_ndvi(grid, ndvi_raster):
         raise ValueError("grid must be a GeoDataFrame")
     grid = grid.copy()
     means, medians, percentages = [], [], []
+    grid_crs = grid.crs.to_string() if grid.crs else "EPSG:4326"
     for geometry in grid.geometry:
-        stats = zonal_percentile_raster(ndvi_raster, geometry, geometry_crs="EPSG:4326")
+        stats = zonal_percentile_raster(ndvi_raster, geometry, geometry_crs=grid_crs)
         means.append(stats["mean"])
         medians.append(stats["median"])
         values = []

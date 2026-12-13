@@ -3,13 +3,6 @@
 import pandas as pd
 
 
-def _carto_tile_url(url, api_key=None):
-    if not api_key:
-        return url
-    separator = "&" if "?" in url else "?"
-    return f"{url}{separator}api_key={api_key}"
-
-
 def _valid_float(row, name, default=None):
     import pandas as pd
     value = row.get(name)
@@ -35,7 +28,7 @@ def _tier_palette(value, palette, raw=None, low=None, high=None):
 
 
 def build_folium_map(df, center=(27.7172, 85.3240), zoom=12, layers=None,
-                     basemap="CARTO Positron", maptiler_api_key=None,
+                     basemap="MapTiler Streets", maptiler_api_key=None,
                      basemap_api_key=None, opacity=0.68):
     import folium
     from folium.plugins import Draw, HeatMap, MarkerCluster, MeasureControl
@@ -45,19 +38,7 @@ def build_folium_map(df, center=(27.7172, 85.3240), zoom=12, layers=None,
                             control_scale=True)
 
     basemap_key = basemap
-    if basemap_key == "CARTO Voyager":
-        folium.TileLayer(
-            tiles=_carto_tile_url("https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", basemap_api_key),
-            attr="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> &copy; <a href='https://carto.com/attributions'>CARTO</a>",
-            name="CARTO Voyager", overlay=False, control=True, max_zoom=20,
-        ).add_to(map_object)
-    elif basemap_key == "CARTO Dark Matter":
-        folium.TileLayer(
-            tiles=_carto_tile_url("https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", basemap_api_key),
-            attr="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> &copy; <a href='https://carto.com/attributions'>CARTO</a>",
-            name="CARTO Dark Matter", overlay=False, control=True, max_zoom=20,
-        ).add_to(map_object)
-    elif basemap_key in ("MapTiler Streets", "MapTiler Satellite"):
+    if basemap_key in ("MapTiler Streets", "MapTiler Satellite"):
         if maptiler_api_key:
             style = "streets-v2" if basemap_key.endswith("Streets") else "satellite"
             folium.TileLayer(
@@ -66,17 +47,9 @@ def build_folium_map(df, center=(27.7172, 85.3240), zoom=12, layers=None,
                 name=basemap_key, overlay=False, control=True, max_zoom=22,
             ).add_to(map_object)
         else:
-            folium.TileLayer(
-                tiles=_carto_tile_url("https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", basemap_api_key),
-                attr="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> &copy; <a href='https://carto.com/attributions'>CARTO</a>",
-                name="CARTO Positron fallback", overlay=False, control=True, max_zoom=20,
-            ).add_to(map_object)
+            raise ValueError("MAPTILER_API_KEY is required for MapTiler basemaps")
     else:
-        folium.TileLayer(
-            tiles=_carto_tile_url("https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", basemap_api_key),
-            attr="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> &copy; <a href='https://carto.com/attributions'>CARTO</a>",
-            name="CARTO Positron", overlay=False, control=True, max_zoom=20,
-        ).add_to(map_object)
+        raise ValueError("Only MapTiler Streets and MapTiler Satellite basemaps are supported")
 
     Draw(export=False, position="topleft").add_to(map_object)
     MeasureControl(primary_length_unit="meters", secondary_length_unit="kilometers",

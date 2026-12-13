@@ -23,18 +23,10 @@ try:
 except Exception:
     maptiler_api_key = os.getenv("MAPTILER_API_KEY")
 
-try:
-    carto_api_key = st.secrets["CARTO_API_KEY"]
-except Exception:
-    try:
-        carto_api_key = st.secrets["BASEMAP_API_KEY"]
-    except Exception:
-        carto_api_key = os.getenv("CARTO_API_KEY") or os.getenv("BASEMAP_API_KEY")
-
 basemap = st.segmented_control(
     "Basemap",
     list(MAP_PROVIDERS.keys()),
-    default="CARTO Positron",
+    default="MapTiler Streets",
     key="ai_map_basemap",
 )
 
@@ -165,7 +157,6 @@ with map_center:
             },
             basemap=basemap,
             maptiler_api_key=maptiler_api_key,
-            basemap_api_key=carto_api_key,
             opacity=opacity,
         )
         map_click = st_folium(
@@ -178,8 +169,8 @@ with map_center:
         st.error(f"Interactive map unavailable: {exc}")
         map_click = None
 
-    if maptiler_api_key is None and basemap.startswith("MapTiler"):
-        st.warning("MapTiler key is not configured. The map is using a CARTO Positron fallback.")
+    if not maptiler_api_key:
+        st.warning("MAPTILER_API_KEY is not configured. The selected MapTiler style cannot load.")
 
     active_name = "AI priority" if show_priority else "Surface temperature" if show_heat else "Vegetation deficit" if show_deficit else "Selected layers"
     st.markdown(
