@@ -106,6 +106,19 @@ python -m pytest
 python -m scripts.check_data_status
 ```
 
+## Build a Windows Executable
+
+The standalone Windows build packages the Python runtime and app dependencies in a folder. From PowerShell, with the project virtual environment active:
+
+```powershell
+python -m pip install -r requirements-build.txt
+.\build_windows_exe.bat
+```
+
+Run `dist\GreenShieldAI\GreenShieldAI.exe`. Keep the entire `dist\GreenShieldAI` folder together; the executable uses files alongside it. The build includes the demo data and, when present, the PARTIAL planning grid. It excludes raw downloaded rasters, secrets, and API keys. The app opens in a browser and binds only to localhost. A MapTiler key is optional and must be provided separately as `MAPTILER_API_KEY` before starting the executable.
+
+Build the executable on Windows with the same Python architecture/version intended for the target computer. The output is ignored by Git and should be distributed as a ZIP release asset, not committed to the source repository.
+
 ## Data Modes and Processing
 
 - **DEMO** uses synthetic sample features from `data/demo/demo_grid.geojson`. These are not measurements.

@@ -22,6 +22,8 @@ env/
 coverage.xml
 htmlcov/
 cache/
+build/
+dist/
 
 # Downloaded rasters, archives, and temporary exports
 *.tif
