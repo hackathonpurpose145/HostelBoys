@@ -6,6 +6,8 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
+from modules.data_manifest import load_manifest
+
 from config import DEMO_LABEL
 
 BASE = Path(__file__).resolve().parent.parent
@@ -88,10 +90,8 @@ def _prepare_real_grid(grid):
     elif "vegetation_coverage_pct" in grid:
         grid["green_deficit"] = (1.0 - pd.to_numeric(grid["vegetation_coverage_pct"], errors="coerce").fillna(0.0).clip(0.0, 100.0) / 100.0)
 
-    if "children_share" not in grid:
-        grid["children_share"] = 0.0
-    if "elderly_share" not in grid:
-        grid["elderly_share"] = 0.0
+    grid["children_share_available"] = "children_share" in grid or "children_0_14" in grid
+    grid["elderly_share_available"] = "elderly_share" in grid or "elderly_65_plus" in grid
 
     grid["data_completeness"] = grid[[column for column in (
         "population_total", "children_0_14", "elderly_65_plus", "lst_median_c",
@@ -114,8 +114,10 @@ def load_planning_data(mode="AUTO", processed_path=None):
             if not grid.empty:
                 grid = grid.to_crs("EPSG:4326")
                 grid = _prepare_real_grid(grid)
-                completeness = float(grid["data_completeness"].mean()) if "data_completeness" in grid else 0.0
-                selected_mode = "REAL" if completeness >= 0.75 and mode != "DEMO" else "PARTIAL"
+                manifest = load_manifest()
+                manifest_real = manifest.get("processing", {}).get("data_mode") == "REAL"
+                grid_real = grid["data_mode"].eq("REAL").all() if "data_mode" in grid else False
+                selected_mode = "REAL" if mode != "DEMO" and manifest_real and grid_real else "PARTIAL"
                 grid.attrs["data_mode"] = selected_mode
                 grid.attrs["data_label"] = "REAL DATA - VERIFIED PIPELINE OUTPUT" if selected_mode == "REAL" else "PARTIAL DATA - INCOMPLETE SOURCE COVERAGE"
                 return grid

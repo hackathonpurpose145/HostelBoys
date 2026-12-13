@@ -18,8 +18,11 @@ def raster_validation(path):
                 return {"valid": False, "error": "Missing CRS"}
             if dataset.width <= 0 or dataset.height <= 0:
                 return {"valid": False, "error": "Empty raster"}
+            bounds = tuple(float(value) for value in dataset.bounds)
+            resolution = tuple(float(value) for value in dataset.res)
             return {"valid": True, "crs": dataset.crs.to_string(), "width": dataset.width,
-                    "height": dataset.height, "count": dataset.count, "nodata": dataset.nodata}
+                    "height": dataset.height, "count": dataset.count, "nodata": dataset.nodata,
+                    "bounds": bounds, "resolution": resolution}
     except rasterio.errors.RasterioError as exc:
         return {"valid": False, "error": str(exc)}
 
@@ -56,10 +59,10 @@ def zonal_sum_raster(raster_path, geometry, geometry_crs="EPSG:4326"):
         except ValueError:
             return 0.0, 0
         nodata = dataset.nodata
-        values = data[0]
+        values = data[0].astype("float64")
         if nodata is not None:
             values = np.where(values == nodata, np.nan, values)
-        values = values[~np.isnan(values) & (values > -99900)]
+        values = values[np.isfinite(values) & (values >= 0)]
         return float(np.nansum(values)), int(values.size)
 
 

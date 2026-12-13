@@ -1,4 +1,4 @@
-"""WorldPop v3 raster data source client."""
+"""WorldPop Nepal gridded population data source client."""
 
 import os
 import time
@@ -7,6 +7,10 @@ from pathlib import Path
 import requests
 
 BASE_URL = "https://api.worldpop.org/v3"
+OFFICIAL_RASTER_URL = (
+    "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/NPL/"
+    "npl_ppp_2020_1km_Aggregated.tif"
+)
 
 
 def _retry_get(url, params=None, timeout=120, retries=3):
@@ -59,10 +63,14 @@ def download_raster(boundary_geojson, output_path, year=2025, resolution="100m",
 
 def catalog_metadata():
     return {
-        "dataset": "WorldPop Global2 R2025A",
+        "dataset": "WorldPop Global 2000-2020, Nepal 2020 1 km aggregated population",
         "source_organization": "WorldPop / University of Southampton",
-        "endpoint": f"{BASE_URL}/raster",
-        "spatial_resolution": "100 m",
+        "endpoint": OFFICIAL_RASTER_URL,
+        "api_endpoint": f"{BASE_URL}/raster",
+        "data_year": 2020,
+        "spatial_resolution": "1 km",
+        "resolution_type": "aggregated",
+        "population_type": "population count",
         "license": "CC BY 4.0",
-        "citation": "Bondarenko M. et al. 2025. WorldPop Global2 R2025A.",
+        "citation": "WorldPop (www.worldpop.org), University of Southampton.",
     }

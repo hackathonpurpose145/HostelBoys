@@ -13,16 +13,17 @@ def process_population(grid, population_raster, children_raster=None, elderly_ra
     children = []
     elderly = []
 
+    grid_crs = grid.crs.to_string() if grid.crs else "EPSG:4326"
     for geometry in grid.geometry:
-        pop, _ = zonal_sum_raster(population_raster, geometry, geometry_crs="EPSG:4326")
+        pop, _ = zonal_sum_raster(population_raster, geometry, geometry_crs=grid_crs)
         population_total.append(max(0.0, pop))
         if children_raster:
-            child_value, _ = zonal_sum_raster(children_raster, geometry, geometry_crs="EPSG:4326")
+            child_value, _ = zonal_sum_raster(children_raster, geometry, geometry_crs=grid_crs)
             children.append(max(0.0, child_value))
         else:
             children.append(0.0)
         if elderly_raster:
-            elderly_value, _ = zonal_sum_raster(elderly_raster, geometry, geometry_crs="EPSG:4326")
+            elderly_value, _ = zonal_sum_raster(elderly_raster, geometry, geometry_crs=grid_crs)
             elderly.append(max(0.0, elderly_value))
         else:
             elderly.append(0.0)
