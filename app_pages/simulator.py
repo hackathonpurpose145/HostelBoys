@@ -4,24 +4,29 @@ import streamlit as st
 from config import DEMO_LABEL
 from models.cooling_model import cooling_scenario
 
+from modules.page_utils import active_data_context, display_name, population_total, tree_cover_pct
+
+df = st.session_state.demo_df
+mode, label = active_data_context(df, st.session_state)
+
+df["display_name"] = df.apply(display_name, axis=1)
 st.markdown(
     f'<div class="gs-page-title"><div><h1>Cooling Impact Simulator</h1><p>Compare illustrative shade and canopy scenarios for a selected area.</p></div></div>'
-    f'<div class="gs-banner"><strong>{DEMO_LABEL}</strong><span>Outputs are comparative analytical bands, not temperature predictions.</span></div>',
+    f'<div class="gs-banner"><strong>{label}</strong><span>Outputs are comparative analytical bands, not temperature predictions.</span></div>',
     unsafe_allow_html=True,
 )
 
-df = st.session_state.demo_df
-names = ["Auto-select highest priority"] + df["demo_name"].tolist()
-choice = st.selectbox("Target demo area", names)
-row = df.sort_values("priority_score", ascending=False).iloc[0].to_dict() if choice.startswith("Auto") else df[df["demo_name"] == choice].iloc[0].to_dict()
+names = ["Auto-select highest priority"] + df["display_name"].tolist()
+choice = st.selectbox("Target area", names)
+row = df.sort_values("priority_score", ascending=False).iloc[0].to_dict() if choice.startswith("Auto") else df[df["display_name"] == choice].iloc[0].to_dict()
 
 left, right = st.columns([1, 2], gap="medium")
 with left:
     with st.container(border=True):
         st.markdown("**Scenario inputs**")
         tree_quantity = st.number_input("Number of trees", min_value=0, max_value=500, value=25, step=5)
-        tree_category = st.segmented_control("Tree category", ["Small", "Medium", "Large"])
-        maturity = st.segmented_control("Maturity", ["New", "5 years", "10 years", "Mature"])
+        tree_category = st.segmented_control("Tree category", ["Small", "Medium", "Large"], default="Small")
+        maturity = st.segmented_control("Maturity", ["New", "5 years", "10 years", "Mature"], default="5 years")
         canopy_radius = st.slider("Canopy radius", 2.0, 12.0, 6.0, 0.5)
         shade_gain = st.slider("Shade coverage gain", 0, 50, 15)
         budget_used = tree_quantity * {"Small": 2800, "Medium": 4200, "Large": 6500}[tree_category]
@@ -48,7 +53,7 @@ with right:
         chart_df = pd.DataFrame({
             "Scenario": ["Before", "After"],
             "Shade coverage": [0.0, shade_coverage],
-            "Canopy coverage": [float(row["canopy_pct"]), min(100.0, float(row["canopy_pct"]) + canopy_gain)],
+            "Canopy coverage": [tree_cover_pct(row), min(100.0, tree_cover_pct(row) + canopy_gain)],
             "Potential people reached": [0.0, people_reached],
         })
         wide = st.columns(1)[0]

@@ -37,6 +37,8 @@ if "planning_gdf" not in st.session_state:
                     how="left",
                     suffixes=("", "_model"),
                 )
+                planning_gdf.attrs["data_mode"] = planning_gdf.attrs.get("data_mode", st.session_state.data_mode)
+                planning_gdf.attrs["data_label"] = planning_gdf.attrs.get("data_label", ("DEMO DATA - SYNTHETIC KATHMANDU VALLEY" if st.session_state.data_mode == "DEMO" else "PARTIAL DATA - INCOMPLETE SOURCE COVERAGE"))
     st.session_state.planning_gdf = planning_gdf
     st.session_state.demo_df = planning_gdf
 

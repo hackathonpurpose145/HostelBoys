@@ -32,6 +32,10 @@ with left:
                     planning_gdf = planning_gdf.merge(
                         values[["grid_id", "children_share_estimate", "elderly_share_estimate", "vulnerability", "priority_score", "priority_tier", "priority_contributions"]].drop_duplicates("grid_id"),
                         on="grid_id", how="left", suffixes=("", "_model"))
+            planning_gdf.attrs["data_mode"] = st.session_state.data_mode
+            planning_gdf.attrs["data_label"] = ({"DEMO": "DEMO DATA - SYNTHETIC KATHMANDU VALLEY",
+                                                 "PARTIAL": "PARTIAL DATA - INCOMPLETE SOURCE COVERAGE",
+                                                 "REAL": "REAL DATA - VERIFIED PIPELINE OUTPUT"}[st.session_state.data_mode])
             st.session_state.planning_gdf = planning_gdf
             st.session_state.demo_df = planning_gdf
             st.success("Data mode applied. Reloading the app will restore the selected mode.", icon=":material/check_circle:")

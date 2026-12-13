@@ -1,17 +1,20 @@
+import os
+
 import streamlit as st
 
 from config import DEMO_LABEL
 from modules.map_generator import build_folium_map
+
+from modules.page_utils import active_data_context, display_name, population_total, tree_cover_pct, feasible_trees
+
+df = st.session_state.demo_df
+mode, label = active_data_context(df, st.session_state)
 
 st.markdown(
     f'<div class="gs-page-title"><div><h1>AI Priority Map</h1><p>Spatial analysis of heat exposure and equitable planting potential.</p></div></div>'
     f'<div class="gs-banner"><strong>{label}</strong><span>Candidate markers are provisional and require field verification.</span></div>',
     unsafe_allow_html=True,
 )
-
-df = st.session_state.demo_df
-mode = getattr(df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
-label = getattr(df, "attrs", {}).get("data_label", DEMO_LABEL)
 controls = st.container(horizontal=True, gap="small")
 show_heat = controls.toggle("Heat", value=True)
 show_population = controls.toggle("Population", value=True)
@@ -19,6 +22,13 @@ show_vulnerability = controls.toggle("Vulnerability", value=True)
 show_trees = controls.toggle("Tree coverage", value=True)
 show_priority = controls.toggle("AI priority", value=True)
 show_candidates = controls.toggle("Candidates", value=True)
+
+try:
+    basemap_api_key = st.secrets["BASEMAP_API_KEY"]
+except Exception:
+    basemap_api_key = os.getenv("BASEMAP_API_KEY")
+
+basemap = st.segmented_control("Base map", ["Light", "Satellite", "Dark"], default="Light", key="ai_map_basemap")
 
 map_df = df.copy()
 if not show_candidates:
@@ -40,6 +50,8 @@ with left:
                     "trees": show_trees,
                     "priority": show_priority,
                 },
+                basemap=basemap,
+                basemap_api_key=basemap_api_key,
             )
             map_click = st_folium(map_object, height=620, returned_objects=["last_object_clicked"], key="priority_map")
         except Exception as exc:
@@ -55,17 +67,17 @@ with right:
 
     with st.container(border=True):
         st.markdown("**Selected area**")
-        st.markdown(f"### {selected['demo_name']}\n`{selected['grid_id']}`")
+        st.markdown(f"### {display_name(selected)}\n`{selected['grid_id']}`")
         st.markdown(f"<div class='area-score'>{selected['priority_score']:.2f}</div>", unsafe_allow_html=True)
         st.caption(f"{selected['priority_tier']} priority")
         st.markdown(
             f"<div class='score-row'><span>Heat intensity</span><strong>{selected['heat_exposure']:.2f}</strong></div>"
             f"<div class='score-row'><span>Vulnerability</span><strong>{selected['vulnerability']:.2f}</strong></div>"
             f"<div class='score-row'><span>Population density</span><strong>{selected['population_exposure']:.2f}</strong></div>"
-            f"<div class='score-row'><span>Existing greenery</span><strong>{selected['canopy_pct']:.0f}% canopy</strong></div>"
-            f"<div class='score-row'><span>Feasibility</span><strong>{selected['estimated_benefit']:.2f}</strong></div>"
-            f"<div class='score-row'><span>Recommended trees</span><strong>{max(1, round(selected['estimated_benefit'] * 20))}</strong></div>"
-            f"<div class='score-row'><span>Potential beneficiaries</span><strong>{int(selected.get('population_total', selected.get('population_exposure', 0) * 1250)):,.0f}</strong></div>",
+            f"<div class='score-row'><span>Existing greenery</span><strong>{tree_cover_pct(selected):.1f}% canopy</strong></div>"
+            f"<div class='score-row'><span>Feasibility</span><strong>{float(selected.get('planting_feasibility', selected.get('estimated_benefit', 0))):.2f}</strong></div>"
+            f"<div class='score-row'><span>Recommended trees</span><strong>{feasible_trees(selected)}</strong></div>"
+            f"<div class='score-row'><span>Potential beneficiaries</span><strong>{population_total(selected):,.0f}</strong></div>",
             unsafe_allow_html=True,
         )
 
@@ -77,6 +89,6 @@ with right:
         st.write(
             f"This synthetic area ranks {selected['priority_tier'].lower()} because {strongest} is its strongest computed factor. "
             f"It combines heat exposure of {selected['heat_exposure']:.2f}, vulnerability of {selected['vulnerability']:.2f}, "
-            f"and {selected['canopy_pct']:.0f}% existing canopy. The weakest factor is {weakest}."
+            f"and {tree_cover_pct(selected):.1f}% existing canopy. The weakest factor is {weakest}."
         )
         st.caption("Map recommendation is not a confirmed planting permission or verified planting site.")

@@ -22,6 +22,10 @@ def load_demo_data(path=None):
             projected_centroids = frame.to_crs("EPSG:32645").geometry.centroid.to_crs("EPSG:4326")
             frame["lat"] = projected_centroids.y
             frame["lon"] = projected_centroids.x
+            if "children_share" not in frame:
+                frame["children_share"] = 0.20
+            if "elderly_share" not in frame:
+                frame["elderly_share"] = 0.12
             frame["data_mode"] = "DEMO"
             frame.attrs["data_mode"] = "DEMO"
             frame.attrs["data_label"] = DEMO_LABEL

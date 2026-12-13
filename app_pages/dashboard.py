@@ -1,8 +1,14 @@
+import os
+
 import pandas as pd
 import streamlit as st
 
 from config import DEMO_LABEL
 from modules.map_generator import build_folium_map
+from modules.page_utils import active_data_context, display_name
+
+df = st.session_state.demo_df
+mode, label = active_data_context(df, st.session_state)
 
 st.markdown(
     f'<div class="gs-page-title"><div><h1>Urban Heat Equity Intelligence</h1><p>Find where trees can make the greatest difference.</p></div></div>'
@@ -10,9 +16,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-df = st.session_state.demo_df
-mode = getattr(df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
-label = getattr(df, "attrs", {}).get("data_label", DEMO_LABEL)
 if "population_total" in df:
     population = int(pd.to_numeric(df["population_total"], errors="coerce").fillna(0).sum())
     vulnerable_reached = int((pd.to_numeric(df["population_total"], errors="coerce").fillna(0) * pd.to_numeric(df["vulnerability"], errors="coerce").fillna(0)).sum())
@@ -35,7 +38,12 @@ with left:
         st.markdown("<div class='legend'><span><i style='background:#A6C9A6'></i>Low</span><span><i style='background:#B8DC69'></i>Medium</span><span><i style='background:#F4A261'></i>High</span><span><i style='background:#E76F51'></i>Critical</span></div>", unsafe_allow_html=True)
         try:
             from streamlit_folium import st_folium
-            map_object = build_folium_map(df, center=(27.7172, 85.3240), zoom=11)
+            try:
+                basemap_api_key = st.secrets["BASEMAP_API_KEY"]
+            except Exception:
+                basemap_api_key = os.getenv("BASEMAP_API_KEY")
+            map_object = build_folium_map(df, center=(27.7172, 85.3240), zoom=11,
+                                          basemap="Light", basemap_api_key=basemap_api_key)
             st_folium(map_object, height=430, returned_objects=["last_object_clicked"], key="dashboard_map")
         except Exception as exc:
             st.warning(f"Interactive map unavailable: {exc}")
@@ -44,7 +52,7 @@ with right:
     top = df.sort_values("priority_score", ascending=False).iloc[0]
     with st.container(border=True):
         st.markdown("**Priority location**")
-        st.markdown(f"### {top['demo_name']}\n**Grid {top['grid_id']}**")
+        st.markdown(f"### {display_name(top)}\n**Grid {top['grid_id']}**")
         st.markdown(f"<div class='area-score'>{top['priority_score']:.2f}</div>", unsafe_allow_html=True)
         st.caption("AI priority score")
         st.markdown(
@@ -77,7 +85,9 @@ with charts[0]:
 with charts[1]:
     with st.container(border=True):
         st.markdown("**Heat and vulnerability**")
-        chart_df = df[["demo_name", "heat_exposure", "vulnerability"]].sort_values("heat_exposure", ascending=False)
+        chart_df = df.copy()
+        chart_df["display_name"] = chart_df.apply(display_name, axis=1)
+        chart_df = chart_df[["display_name", "heat_exposure", "vulnerability"]].sort_values("heat_exposure", ascending=False)
         st.echarts_chart(
             {
                 "tooltip": {"trigger": "axis"},
@@ -85,7 +95,7 @@ with charts[1]:
                 "dataset": {"source": chart_df},
                 "xAxis": {"type": "category", "axisLabel": {"show": False}},
                 "yAxis": {"type": "value", "min": 0, "max": 1},
-                "series": [{"type": "bar", "encode": {"x": "demo_name", "y": "heat_exposure"}}, {"type": "bar", "encode": {"x": "demo_name", "y": "vulnerability"}}],
+                "series": [{"type": "bar", "encode": {"x": "display_name", "y": "heat_exposure"}}, {"type": "bar", "encode": {"x": "display_name", "y": "vulnerability"}}],
             },
             alt="Synthetic heat exposure and vulnerability for each demo planning area",
             height=260,

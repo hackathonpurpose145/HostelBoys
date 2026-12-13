@@ -1,12 +1,35 @@
 """Create Folium polygon choropleths for planning-grid data."""
 
 
-def build_folium_map(df, center=(27.7172, 85.3240), zoom=12, layers=None):
+def build_folium_map(df, center=(27.7172, 85.3240), zoom=12, layers=None, basemap="Light", basemap_api_key=None):
     import folium
-    from folium.plugins import LayerControl
+    from folium.map import LayerControl
 
     layers = layers or {"heat": True, "population": True, "vulnerability": True, "trees": True, "priority": True}
-    map_object = folium.Map(location=list(center), zoom_start=zoom, tiles="CartoDB positron")
+    map_object = folium.Map(location=list(center), zoom_start=zoom, tiles=None)
+
+    if basemap == "Satellite":
+        folium.TileLayer(
+            tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            attr="Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics",
+            name="Satellite",
+            overlay=False,
+            control=True,
+            max_zoom=20,
+        ).add_to(map_object)
+    elif basemap == "Dark":
+        folium.TileLayer("CartoDB dark_matter", name="Dark", overlay=False, control=True).add_to(map_object)
+    elif basemap_api_key:
+        folium.TileLayer(
+            tiles=f"https://maps.geoapify.com/v1/tile/osm-carto/{{z}}/{{x}}/{{y}}.png?apiKey={basemap_api_key}",
+            attr="© Geoapify © OpenStreetMap contributors",
+            name="Light",
+            overlay=False,
+            control=True,
+            max_zoom=20,
+        ).add_to(map_object)
+    else:
+        folium.TileLayer("CartoDB positron", name="Light", overlay=False, control=True).add_to(map_object)
 
     layer_specs = (
         ("AI priority", "priority_score", "priority", "priority_tier", None, ["#A6C9A6", "#B8DC69", "#F4A261", "#E76F51"]),
