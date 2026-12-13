@@ -2,18 +2,19 @@
   "generated_on": "2026-12-13",
   "study_area": {
     "status": "verified",
-    "boundary_file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\boundaries\\kathmandu_valley.geojson"
+    "boundary_file": "data/raw/boundaries/kathmandu_valley.geojson"
   },
   "processing": {
     "status": "completed",
     "data_mode": "PARTIAL",
-    "planning_grid": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\processed\\planning_grid.geojson"
+    "planning_grid": "data/processed/planning_grid.geojson"
   },
   "datasets": {
     "worldpop": {
       "status": "available",
       "validated": true,
-      "output_filename": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldpop\\worldpop_population_nepal_2020_1km.tif",
+      "output_filename": "data/raw/worldpop/worldpop_population_nepal_2020_1km.tif",
+      "distribution_status": "local_only; raster is not committed to the repository",
       "sha256": "ffb9ed21da5e6b71697dbbd9da172e082901bf183598cd4307ed082e59b6009e"
     },
     "landsat": {
@@ -27,7 +28,8 @@
     "worldcover": {
       "status": "available",
       "validated": true,
-      "output_filename": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldcover\\worldcover_2021_v200_kathmandu_10m.tif",
+      "output_filename": "data/raw/worldcover/worldcover_2021_v200_kathmandu_10m.tif",
+      "distribution_status": "local_only; raster is not committed to the repository",
       "sha256": "6c5874be0d17f2e6fefa75fd5951062ec7a2e7f17eff77e7d79d5c0ab99b34a5"
     },
     "osm": {
