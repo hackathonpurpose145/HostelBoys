@@ -46,8 +46,14 @@ selected_page = st.navigation(pages, position="sidebar")
 
 with st.sidebar:
     st.caption(DEMO_LABEL)
-    st.selectbox("Current city", ["Kathmandu Valley"], label_visibility="collapsed")
     st.markdown('<div class="sidebar-status"><span></span> Demo data available</div>', unsafe_allow_html=True)
     st.caption("Dataset update: 13 Dec 2026")
+
+with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+    st.selectbox("City", ["Kathmandu Valley"], key="top_city", width=220)
+    st.badge("Demo data available", icon=":material/cloud_done:", color="green")
+    st.caption("Dataset update: 13 Dec 2026")
+    st.button("", icon=":material/notifications:", help="Notifications", key="top_notifications")
+    st.button("", icon=":material/settings:", help="Open settings", key="top_settings")
 
 selected_page.run()
