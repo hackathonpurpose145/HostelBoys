@@ -413,25 +413,6 @@ python -m scripts.build_planning_grid
 
 The WorldPop and WorldCover downloader scripts are available for local data setup. Landsat and Sentinel-2 download workflows use Google Earth Engine and require an authenticated account and an Earth Engine-enabled Google Cloud project. Store `EARTH_ENGINE_PROJECT` and any credentials outside the repository. OpenStreetMap downloads use OSMnx; comply with its service and dataset terms. Run `python -m scripts.check_data_status` and review `data/metadata/dataset_manifest.json` after processing.
 
-## Limitations
-
-- Dataset coverage is incomplete; the planning grid remains **PARTIAL**.
-- WorldPop 2020 is 1 km data, which is much coarser than the 500 m planning grid. Grid aggregation does not create finer source detail.
-- Satellite land surface temperature, when added, is not pedestrian-level air temperature.
-- NDVI represents vegetation activity and is not, by itself, a tree-canopy measurement.
-- Demo values and demo-mode model outputs are synthetic and must not be cited as observations.
-- OSM locations do not confirm ownership, permission, soil condition, utilities, or planting feasibility.
-- Census values must remain at their published geographic resolution rather than being artificially disaggregated to grid cells.
-- Cooling scenarios are assumptions for comparison, not validated temperature forecasts.
-- Map tiles require an externally managed MapTiler API key.
-
-## Future Improvements
-
-- Download, validate, and document the outstanding Landsat, Sentinel-2, OSM, NASA POWER, and census inputs.
-- Improve temporal coverage and source-quality reporting for satellite composites.
-- Add field verification and municipal permissions to candidate review.
-- Expand automated coverage for clean-clone setup, data modes, exports, and user workflows.
-- Add reviewed screenshots and reproducible release artifacts.
 
 ## License
 
