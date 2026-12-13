@@ -1,0 +1,8 @@
+:root { --ink:#17352d; --green:#247a56; --mint:#e7f3ec; --gold:#d4aa32; --line:#d8e4de; }
+html, body, [class*="css"] { font-family: "Segoe UI", sans-serif; color:var(--ink); }
+[data-testid="stSidebar"] { background:#f3f7f4; border-right:1px solid var(--line); }
+[data-testid="stMetric"] { background:#ffffff; border:1px solid var(--line); border-radius:8px; padding:14px; }
+.stTabs [data-baseweb="tab-list"] { gap:8px; }
+.stTabs [data-baseweb="tab"] { border:1px solid var(--line); border-radius:6px; padding:8px 12px; }
+.demo-banner { background:var(--mint); border-left:4px solid var(--green); padding:10px 14px; border-radius:6px; margin-bottom:12px; }
+h1, h2, h3 { color:var(--ink); }
