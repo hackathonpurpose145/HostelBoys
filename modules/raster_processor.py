@@ -6,6 +6,10 @@ import numpy as np
 import rasterio
 from rasterio.mask import mask
 from rasterio.warp import calculate_default_transform, reproject, Resampling
+from rasterio.crs import CRS
+from shapely.geometry import box
+from shapely.ops import transform as shapely_transform
+from pyproj import Transformer
 
 
 def raster_validation(path):
@@ -47,13 +51,14 @@ def reproject_raster(source_path, target_path, target_crs):
 
 
 def zonal_sum_raster(raster_path, geometry, geometry_crs="EPSG:4326"):
-    from pyproj import Transformer
-
     with rasterio.open(raster_path) as dataset:
-        if geometry_crs != dataset.crs:
-            transformer = Transformer.from_crs(geometry_crs, dataset.crs, always_xy=True)
-            from shapely.ops import transform
-            geometry = transform(transformer.transform, geometry)
+        source_crs = CRS.from_user_input(geometry_crs)
+        if source_crs != dataset.crs:
+            transformer = Transformer.from_crs(source_crs, dataset.crs, always_xy=True)
+            geometry = shapely_transform(transformer.transform, geometry)
+        raster_box = box(*dataset.bounds)
+        if not raster_box.intersects(geometry):
+            raise ValueError("Geometry does not overlap raster")
         try:
             data, _ = mask(dataset, [geometry], crop=True, all_touched=False)
         except ValueError:
@@ -67,14 +72,15 @@ def zonal_sum_raster(raster_path, geometry, geometry_crs="EPSG:4326"):
 
 
 def zonal_percentile_raster(raster_path, geometry, geometry_crs="EPSG:4326"):
-    from pyproj import Transformer
-    from shapely.ops import transform
-
     with rasterio.open(raster_path) as dataset:
+        source_crs = CRS.from_user_input(geometry_crs)
         working_geometry = geometry
-        if geometry_crs != dataset.crs:
-            transformer = Transformer.from_crs(geometry_crs, dataset.crs, always_xy=True)
-            working_geometry = transform(transformer.transform, geometry)
+        if source_crs != dataset.crs:
+            transformer = Transformer.from_crs(source_crs, dataset.crs, always_xy=True)
+            working_geometry = shapely_transform(transformer.transform, geometry)
+        raster_box = box(*dataset.bounds)
+        if not raster_box.intersects(working_geometry):
+            raise ValueError("Geometry does not overlap raster")
         try:
             data, _ = mask(dataset, [working_geometry], crop=True, all_touched=False)
         except ValueError:

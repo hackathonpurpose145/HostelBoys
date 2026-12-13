@@ -2,48 +2,19 @@
   "generated_on": "2026-12-13",
   "study_area": {
     "status": "verified",
-    "boundary_file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\boundaries\\kathmandu_valley.geojson",
-    "source_url": "https://nominatim.openstreetmap.org/search?q=Kathmandu+Valley%2C+Nepal&format=geojson&polygon_geojson=1&limit=5&addressdetails=1&accept-language=en",
-    "download_date": "2026-12-13",
-    "license": "ODbL 1.0",
-    "file_size_bytes": 42980,
-    "sha256": "9447bc904c9fbdcc33fc03454a7ce6f8908098010bf9b36eb6de35f92682e05e",
-    "crs": "EPSG:4326",
-    "geometry_type": "Polygon"
+    "boundary_file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\boundaries\\kathmandu_valley.geojson"
   },
   "processing": {
     "status": "completed",
+    "data_mode": "PARTIAL",
     "planning_grid": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\processed\\planning_grid.geojson"
   },
   "datasets": {
     "worldpop": {
       "status": "available",
       "validated": true,
-      "source_url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/NPL/npl_ppp_2020_1km_Aggregated.tif",
-      "download_date": "2026-12-13",
-      "license": "CC BY 4.0",
-      "dataset": "WorldPop Global 2000-2020, Nepal 2020 1 km aggregated population",
-      "data_year": 2020,
-      "resolution": "1 km",
-      "resolution_m": 1000,
-      "population_type": "population count",
-      "file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldpop\\worldpop_population_nepal_2020_1km.tif",
-      "file_size_bytes": 6956,
-      "sha256": "ffb9ed21da5e6b71697dbbd9da172e082901bf183598cd4307ed082e59b6009e",
-      "crs": "EPSG:4326",
-      "raster_width": 36,
-      "raster_height": 28,
-      "nodata": -99999.0,
-      "bounds": [
-        85.2320830012954,
-        27.524583418692508,
-        85.5320830000954,
-        27.75791675109251
-      ],
-      "valid_population_range": [
-        40.91663360595703,
-        95499.140625
-      ]
+      "output_filename": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldpop\\worldpop_population_nepal_2020_1km.tif",
+      "sha256": "ffb9ed21da5e6b71697dbbd9da172e082901bf183598cd4307ed082e59b6009e"
     },
     "landsat": {
       "status": "missing",
@@ -56,38 +27,8 @@
     "worldcover": {
       "status": "available",
       "validated": true,
-      "dataset": "ESA WorldCover 2021 v200",
-      "data_year": 2021,
-      "dataset_version": "v200",
-      "source_url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N27E084_Map.tif",
-      "download_date": "2026-12-13",
-      "license": "CC BY 4.0",
-      "resolution": "10 m",
-      "resolution_m": 10,
-      "crs": "EPSG:32645",
-      "source_file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldcover\\ESA_WorldCover_10m_2021_v200_N27E084_Map.tif",
-      "source_file_size_bytes": 104225123,
-      "source_sha256": "43dd6237600f5a36b8dcd92228ee12fce3db386a07ac7f95defb90e806a21847",
-      "processed_file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldcover\\worldcover_2021_v200_kathmandu_10m.tif",
-      "processed_file_size_bytes": 661357,
-      "processed_sha256": "6c5874be0d17f2e6fefa75fd5951062ec7a2e7f17eff77e7d79d5c0ab99b34a5",
-      "raster_width": 3445,
-      "raster_height": 2896,
-      "bounds": [
-        325588.3194102549,
-        3046097.237531096,
-        355243.7174547343,
-        3071026.7100236397
-      ],
-      "classes": {
-        "10": "Tree cover",
-        "20": "Shrubland",
-        "30": "Grassland",
-        "40": "Cropland",
-        "50": "Built-up",
-        "60": "Bare or sparse vegetation",
-        "80": "Permanent water bodies"
-      }
+      "output_filename": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\worldcover\\worldcover_2021_v200_kathmandu_10m.tif",
+      "sha256": "6c5874be0d17f2e6fefa75fd5951062ec7a2e7f17eff77e7d79d5c0ab99b34a5"
     },
     "osm": {
       "status": "missing",
