@@ -6,7 +6,7 @@ import streamlit as st
 from config import DEMO_LABEL
 from models.priority_model import enrich_priority
 from models.vulnerability_model import enrich_vulnerability
-from modules.data_loader import load_demo_data
+from modules.data_loader import load_demo_data, load_planning_data
 
 st.set_page_config(
     page_title="GreenShield AI - Urban Heat Equity Intelligence",
@@ -17,11 +17,28 @@ st.set_page_config(
 with open("assets/styles.css", "r", encoding="utf-8") as handle:
     st.markdown(f"<style>{handle.read()}</style>", unsafe_allow_html=True)
 
-if "demo_df" not in st.session_state:
-    df = load_demo_data()
-    df = enrich_vulnerability(df.to_dict("records"))
-    df = enrich_priority(df)
-    st.session_state.demo_df = pd.DataFrame(df)
+if "data_mode" not in st.session_state:
+    st.session_state.data_mode = "DEMO"
+
+if "planning_gdf" not in st.session_state:
+    planning_gdf = load_planning_data(mode=st.session_state.data_mode)
+    if planning_gdf.empty:
+        planning_gdf.attrs["data_mode"] = "PARTIAL"
+        planning_gdf.attrs["data_label"] = "PARTIAL DATA - NO VERIFIED GRID LOADED"
+    else:
+        enriched = enrich_vulnerability(planning_gdf.to_dict("records"))
+        enriched = enrich_priority(enriched)
+        if hasattr(planning_gdf, "geometry"):
+            values = pd.DataFrame(enriched)
+            if "grid_id" in planning_gdf and "grid_id" in values:
+                planning_gdf = planning_gdf.merge(
+                    values[["grid_id", "children_share_estimate", "elderly_share_estimate", "vulnerability", "priority_score", "priority_tier", "priority_contributions"]].drop_duplicates("grid_id"),
+                    on="grid_id",
+                    how="left",
+                    suffixes=("", "_model"),
+                )
+    st.session_state.planning_gdf = planning_gdf
+    st.session_state.demo_df = planning_gdf
 
 st.logo("assets/greenshield-logo.svg", size="large", link=None)
 
@@ -44,15 +61,22 @@ pages = {
 
 selected_page = st.navigation(pages, position="sidebar")
 
+planning_gdf = st.session_state.planning_gdf
+active_label = planning_gdf.attrs.get("data_label") if hasattr(planning_gdf, "attrs") else None
+active_label = active_label or (DEMO_LABEL if st.session_state.data_mode == "DEMO" else "PARTIAL DATA - NO VERIFIED GRID LOADED")
+active_mode = planning_gdf.attrs.get("data_mode", st.session_state.data_mode) if hasattr(planning_gdf, "attrs") else st.session_state.data_mode
+
 with st.sidebar:
-    st.caption(DEMO_LABEL)
-    st.markdown('<div class="sidebar-status"><span></span> Demo data available</div>', unsafe_allow_html=True)
-    st.caption("Dataset update: 13 Dec 2026")
+    st.caption(active_label)
+    status_color = "#B8DC69" if active_mode == "REAL" else "#F4A261" if active_mode == "PARTIAL" else "#E76F51"
+    st.markdown(f'<div class="sidebar-status"><span style="background:{status_color}"></span> {active_mode} data available</div>', unsafe_allow_html=True)
+    st.caption("Dataset metadata from local manifest")
 
 with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
     st.selectbox("City", ["Kathmandu Valley"], key="top_city", width=220)
-    st.badge("Demo data available", icon=":material/cloud_done:", color="green")
-    st.caption("Dataset update: 13 Dec 2026")
+    badge_color = "green" if active_mode == "REAL" else "orange" if active_mode == "PARTIAL" else "red"
+    st.badge(f"{active_mode} data available", icon=":material/cloud_done:", color=badge_color)
+    st.caption("Dataset update: local manifest")
     st.button("", icon=":material/notifications:", help="Notifications", key="top_notifications")
     st.button("", icon=":material/settings:", help="Open settings", key="top_settings")
 

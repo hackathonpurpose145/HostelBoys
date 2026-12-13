@@ -6,11 +6,13 @@ from modules.impact_analyzer import rank_recommendations
 
 st.markdown(
     f'<div class="gs-page-title"><div><h1>Planting Recommendations</h1><p>Ranked, explainable synthetic intervention opportunities.</p></div></div>'
-    f'<div class="gs-banner"><strong>{DEMO_LABEL}</strong><span>All cost and planting figures require local verification.</span></div>',
+    f'<div class="gs-banner"><strong>{label}</strong><span>All cost and planting figures require local verification.</span></div>',
     unsafe_allow_html=True,
 )
 
 df = st.session_state.demo_df
+mode = getattr(df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
+label = getattr(df, "attrs", {}).get("data_label", DEMO_LABEL)
 filters = st.columns([1, 2])
 tier = filters[0].selectbox("Priority tier", ["All", "Critical", "High", "Medium", "Low"])
 area = filters[1].selectbox("Neighborhood or grid", ["All areas"] + sorted(df["demo_name"].unique().tolist()))
@@ -26,11 +28,12 @@ for rank, item in enumerate(items, start=1):
         header[0].markdown(f"### {rank:02d}")
         header[1].markdown(f"**{item['demo_name']}**\n`{item['grid_id']}`")
         header[2].metric("Priority", f"{item['priority_score']:.2f}", item["priority_tier"])
-        header[3].metric("Synthetic cost", f"NPR {float(item['cost'])*1000:,.0f}")
+        header[3].metric("Estimated cost", f"NPR {float(item['cost'])*1000 if mode == 'DEMO' else float(item['cost']):,.0f}")
 
         details = st.columns(4)
         details[0].markdown(f"**{max(1, round(item['estimated_benefit'] * 20))}**\n<small>Recommended trees</small>", unsafe_allow_html=True)
-        details[1].markdown(f"**{int(item['population_exposure'] * 1250):,}**\n<small>Potential people reached</small>", unsafe_allow_html=True)
+        reached = int(item.get("population_total", item.get("population_exposure", 0) * 1250))
+        details[1].markdown(f"**{reached:,}**\n<small>Potential people reached</small>", unsafe_allow_html=True)
         details[2].markdown(f"**{item['vulnerability']:.2f}**\n<small>Vulnerability impact</small>", unsafe_allow_html=True)
         details[3].markdown(f"**{item['canopy_pct']:.0f}%**\n<small>Existing canopy</small>", unsafe_allow_html=True)
 

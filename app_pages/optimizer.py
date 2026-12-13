@@ -8,11 +8,13 @@ from modules.impact_analyzer import summarize_impact
 
 st.markdown(
     f'<div class="gs-page-title"><div><h1>Budget Optimizer</h1><p>Allocate a limited tree budget across the highest-value synthetic candidates.</p></div></div>'
-    f'<div class="gs-banner"><strong>{DEMO_LABEL}</strong><span>Optimization is explainable and requires field validation.</span></div>',
+    f'<div class="gs-banner"><strong>{label}</strong><span>Optimization is explainable and requires field validation.</span></div>',
     unsafe_allow_html=True,
 )
 
 df = st.session_state.demo_df
+mode = getattr(df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
+label = getattr(df, "attrs", {}).get("data_label", DEMO_LABEL)
 with st.form("optimizer_form"):
     controls = st.columns([1, 1, 1, 1])
     budget_choice = controls[0].segmented_control("Budget", ["NPR 100k", "NPR 500k", "NPR 1m", "Custom"])
@@ -32,7 +34,7 @@ if strategy == "Balanced equity":
 scaled_candidates = []
 for item in candidates:
     scaled = dict(item)
-    scaled["cost"] = float(item["cost"]) * 1000
+    scaled["cost"] = float(item["cost"]) * 1000 if mode == "DEMO" else float(item["cost"])
     scaled["priority_score"] = float(item["priority_score"])
     scaled_candidates.append(scaled)
 
@@ -47,7 +49,10 @@ kpis[3].metric("Optimization method", method)
 
 if selected:
     table = pd.DataFrame(selected)
-    table["Potential people reached"] = (table["population_exposure"] * 1250).round().astype(int)
+    if "population_total" in table:
+        table["Potential people reached"] = table["population_total"].fillna(0).round().astype(int)
+    else:
+        table["Potential people reached"] = (table["population_exposure"] * 1250).round().astype(int)
     table["Vulnerability impact"] = table["vulnerability"].round(2)
     table["Recommended trees"] = (table["estimated_benefit"] * 20).round().astype(int)
     table["Estimated cost"] = table["cost"].apply(lambda value: f"NPR {value:,.0f}")

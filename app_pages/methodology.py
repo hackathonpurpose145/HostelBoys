@@ -1,19 +1,28 @@
 import streamlit as st
 
 from config import DEMO_LABEL, PRIORITY_WEIGHTS
+from modules.data_manifest import load_manifest
 
+mode = getattr(st.session_state.demo_df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
+label = getattr(st.session_state.demo_df, "attrs", {}).get("data_label", DEMO_LABEL)
 st.markdown(
     f'<div class="gs-page-title"><div><h1>Data Sources and Methodology</h1><p>Transparent inputs, limitations, and model assumptions.</p></div></div>'
-    f'<div class="gs-banner"><strong>{DEMO_LABEL}</strong><span>Real-world integrations can replace this demo through the documented loader modules.</span></div>',
+    f'<div class="gs-banner"><strong>{label}</strong><span>{"Real-world integrations are shown only after local validation." if mode != "DEMO" else "Real-world integrations can replace this demo through the documented loader modules."}</span></div>',
     unsafe_allow_html=True,
 )
 
+manifest = load_manifest()
+datasets = manifest.get("datasets", {})
 st.subheader("Data availability")
 source_status = st.columns(4)
-source_status[0].metric("Satellite heat", "Not configured", "demo surface index")
-source_status[1].metric("Population", "Demo only", "synthetic exposure")
-source_status[2].metric("Land cover", "Demo only", "synthetic canopy")
-source_status[3].metric("Planting data", "Provisional", "field verification required")
+source_status[0].metric("Population", "Available" if datasets.get("worldpop", {}).get("validated") else "Missing")
+source_status[1].metric("Satellite heat", "Available" if datasets.get("landsat", {}).get("validated") else "Missing")
+source_status[2].metric("Vegetation", "Available" if datasets.get("sentinel2", {}).get("validated") else "Missing")
+source_status[3].metric("Land cover", "Available" if datasets.get("worldcover", {}).get("validated") else "Missing")
+osm_status = st.columns(3)
+osm_status[0].metric("OpenStreetMap", "Available" if datasets.get("osm", {}).get("validated") else "Missing")
+osm_status[1].metric("Census context", "Available" if datasets.get("census", {}).get("validated") else "Missing")
+osm_status[2].metric("NASA POWER", "Available" if datasets.get("nasa_power", {}).get("validated") else "Missing")
 
 left, right = st.columns(2, gap="medium")
 with left:

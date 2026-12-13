@@ -1,17 +1,37 @@
 """Application configuration for GreenShield AI."""
 
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DATA_DIR = PROJECT_ROOT / "data"
+PROCESSED_DIR = DATA_DIR / "processed"
+RAW_DIR = DATA_DIR / "raw"
+METADATA_DIR = DATA_DIR / "metadata"
+
 CENTER_LAT = 27.7172
 CENTER_LON = 85.3240
 GRID_SIZE_M = 500
 FALLBACK_GRID_SIZE_M = 250
+ANALYSIS_CRS = "EPSG:32645"
+EXCHANGE_CRS = "EPSG:4326"
+WORLDPOP_YEAR = 2025
+WORLDPOP_RESOLUTION_M = 100
+WARM_SEASON = {"start_month": 3, "start_day": 1, "end_month": 5, "end_day": 31}
+
 DEMO_LABEL = "DEMO DATA - SYNTHETIC KATHMANDU VALLEY"
+REAL_LABEL = "REAL DATA - VERIFIED PIPELINE OUTPUT"
+PARTIAL_LABEL = "PARTIAL DATA - INCOMPLETE SOURCE COVERAGE"
 
 PRIORITY_WEIGHTS = {
-    "heat_exposure": 0.30,
-    "population_exposure": 0.25,
+    "heat_exposure": 0.35,
+    "vulnerability": 0.25,
+    "population_exposure": 0.20,
     "green_deficit": 0.20,
-    "built_density": 0.15,
-    "vulnerability": 0.10,
+}
+
+VULNERABILITY_WEIGHTS = {
+    "elderly_share": 0.50,
+    "children_share": 0.50,
 }
 
 COLORS = {

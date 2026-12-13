@@ -6,18 +6,24 @@ from modules.map_generator import build_folium_map
 
 st.markdown(
     f'<div class="gs-page-title"><div><h1>Urban Heat Equity Intelligence</h1><p>Find where trees can make the greatest difference.</p></div></div>'
-    f'<div class="gs-banner"><span>●</span><strong>{DEMO_LABEL}</strong><span>All values are illustrative and not verified field data.</span></div>',
+    f'<div class="gs-banner"><span>●</span><strong>{label}</strong><span>Population and impact values are derived from the active dataset mode.</span></div>',
     unsafe_allow_html=True,
 )
 
 df = st.session_state.demo_df
-population = int((df["population_exposure"] * 1250).sum())
+mode = getattr(df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
+label = getattr(df, "attrs", {}).get("data_label", DEMO_LABEL)
+if "population_total" in df:
+    population = int(pd.to_numeric(df["population_total"], errors="coerce").fillna(0).sum())
+    vulnerable_reached = int((pd.to_numeric(df["population_total"], errors="coerce").fillna(0) * pd.to_numeric(df["vulnerability"], errors="coerce").fillna(0)).sum())
+else:
+    population = int((df["population_exposure"] * 1250).sum())
+    vulnerable_reached = int((df["population_exposure"] * df["vulnerability"] * 1250).sum())
 critical = int((df["priority_tier"] == "Critical").sum())
-vulnerable_reached = int((df["population_exposure"] * df["vulnerability"] * 1250).sum())
-candidates = int(df["is_candidate"].fillna(False).sum())
+candidates = int(df["is_candidate"].fillna(False).sum()) if "is_candidate" in df else int(df.get("candidate_count", 0).gt(0).sum())
 
 with st.grid(4, row_height=140, gap="medium"):
-    st.metric("Population analyzed", f"{population:,}", "synthetic estimate", border=True, height="stretch")
+    st.metric("Population analyzed", f"{population:,}", "WorldPop estimate" if mode != "DEMO" else "synthetic estimate", border=True, height="stretch")
     st.metric("High-priority heat zones", critical, "Critical priority", border=True, height="stretch")
     st.metric("Vulnerable residents reached", f"{vulnerable_reached:,}", "potential exposure", border=True, height="stretch")
     st.metric("Planting candidates", candidates, "provisional sites", border=True, height="stretch")
@@ -45,7 +51,7 @@ with right:
             f"<div class='score-row'><span>Heat intensity</span><strong>{top['heat_exposure']:.2f}</strong></div>"
             f"<div class='score-row'><span>Vulnerability</span><strong>{top['vulnerability']:.2f}</strong></div>"
             f"<div class='score-row'><span>Population exposure</span><strong>{top['population_exposure']:.2f}</strong></div>"
-            f"<div class='score-row'><span>Existing canopy</span><strong>{top['canopy_pct']:.0f}%</strong></div>"
+            f"<div class='score-row'><span>Existing canopy</span><strong>{float(top.get('tree_cover_pct', top.get('canopy_pct', 0))):.1f}%</strong></div>"
             f"<div class='score-row'><span>Feasibility</span><strong>{top['estimated_benefit']:.2f}</strong></div>",
             unsafe_allow_html=True,
         )

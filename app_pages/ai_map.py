@@ -5,11 +5,13 @@ from modules.map_generator import build_folium_map
 
 st.markdown(
     f'<div class="gs-page-title"><div><h1>AI Priority Map</h1><p>Spatial analysis of heat exposure and equitable planting potential.</p></div></div>'
-    f'<div class="gs-banner"><strong>{DEMO_LABEL}</strong><span>Candidate markers are provisional and require field verification.</span></div>',
+    f'<div class="gs-banner"><strong>{label}</strong><span>Candidate markers are provisional and require field verification.</span></div>',
     unsafe_allow_html=True,
 )
 
 df = st.session_state.demo_df
+mode = getattr(df, "attrs", {}).get("data_mode", st.session_state.get("data_mode", "DEMO"))
+label = getattr(df, "attrs", {}).get("data_label", DEMO_LABEL)
 controls = st.container(horizontal=True, gap="small")
 show_heat = controls.toggle("Heat", value=True)
 show_population = controls.toggle("Population", value=True)
@@ -63,7 +65,7 @@ with right:
             f"<div class='score-row'><span>Existing greenery</span><strong>{selected['canopy_pct']:.0f}% canopy</strong></div>"
             f"<div class='score-row'><span>Feasibility</span><strong>{selected['estimated_benefit']:.2f}</strong></div>"
             f"<div class='score-row'><span>Recommended trees</span><strong>{max(1, round(selected['estimated_benefit'] * 20))}</strong></div>"
-            f"<div class='score-row'><span>Potential beneficiaries</span><strong>{int(selected['population_exposure'] * 1250):,}</strong></div>",
+            f"<div class='score-row'><span>Potential beneficiaries</span><strong>{int(selected.get('population_total', selected.get('population_exposure', 0) * 1250)):,.0f}</strong></div>",
             unsafe_allow_html=True,
         )
 

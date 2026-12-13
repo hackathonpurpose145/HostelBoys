@@ -3,6 +3,16 @@ __pycache__/
 .venv/
 venv/
 .env
-.streamlit/
+.streamlit/secrets.toml
 .pytest_cache/
 coverage.xml
+
+# Large data and caches
+data/raw/**/*.tif
+data/raw/**/*.tiff
+data/raw/**/*.zip
+data/raw/**/*.gpkg
+data/interim/**/*.tif
+data/interim/**/*.tiff
+data/processed/**/*.parquet
+cache/

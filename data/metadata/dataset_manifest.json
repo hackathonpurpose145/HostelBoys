@@ -1,0 +1,41 @@
+{
+  "generated_on": "2026-12-13",
+  "study_area": {
+    "status": "fallback_bounds",
+    "boundary_file": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\raw\\boundaries\\kathmandu_valley.geojson"
+  },
+  "processing": {
+    "status": "completed",
+    "planning_grid": "C:\\Users\\lenovo\\OneDrive\\Documents\\GitHub\\HostelBoys\\data\\processed\\planning_grid.geojson"
+  },
+  "datasets": {
+    "worldpop": {
+      "status": "missing",
+      "validated": false
+    },
+    "landsat": {
+      "status": "missing",
+      "validated": false
+    },
+    "sentinel2": {
+      "status": "missing",
+      "validated": false
+    },
+    "worldcover": {
+      "status": "missing",
+      "validated": false
+    },
+    "osm": {
+      "status": "missing",
+      "validated": false
+    },
+    "census": {
+      "status": "missing",
+      "validated": false
+    },
+    "nasa_power": {
+      "status": "missing",
+      "validated": false
+    }
+  }
+}
